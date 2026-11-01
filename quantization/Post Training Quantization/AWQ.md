@@ -14,7 +14,7 @@ AWQ recognizes that model weights associated with activation spikes upon interac
 
 AWQ protect salient weights by introducing equivalence identity and shifts the quantization burden from weights to activations.
 
-$$Y = WX = \left( W \cdot \operatorname{diag}(s) \right) \cdot \left( \operatorname{diag}(s)^{-1} X \right)$$
+$$Y = WX = \left( W \cdot \text{diag}(s) \right) \cdot \left( \text{diag}(s)^{-1} X \right)$$
 
 Upscaling salient $W$ resulted in constant rounding error and step size during quantization ($\Delta' \approx \Delta$). As activation tensor and scale factor are stored in FP16, there is no quantization error. Thus, downscaling the activation channels acts as a mathematical counterbalance to preserve layer's output while directly shrinking the net layer output error by a factor of $\frac{1}{s}$.
 
@@ -30,7 +30,7 @@ Each scaling factor magnitude represents a ratioed average of all activations pa
 $$s_i = s_{X,i}^{\alpha}, \alpha \in [0, 1]$$
 
 $$
-S = \operatorname{diag}(s) = \begin{pmatrix}
+S = \text{diag}(s) = \begin{pmatrix}
 s_1 & 0 & 0 & \dots & 0 \\
 0 & s_2 & 0 & \dots & 0 \\
 0 & 0 & s_3 & \dots & 0 \\
@@ -47,7 +47,7 @@ $\alpha$ = 1 means complete protection against quantization, but risks over-comp
 
 The optimal hyperparameter $\alpha$ is found through grid searching between a set of predefined search space with the reconstruction error of output activation as its objective function.
 
-$$\alpha^* = \arg\min_{\alpha} \left\| XW - (X \cdot \operatorname{diag}(s)) \cdot Q(W \cdot \operatorname{diag}(\frac{1}{s})) \right\|_F^2$$
+$$\alpha^* = \arg\min_{\alpha} \left\| XW - (X \cdot \text{diag}(s)) \cdot Q(W \cdot \text{diag}(\frac{1}{s})) \right\|_F^2$$
 
 ## Weight Auto-Clipping
 
@@ -102,7 +102,7 @@ Upon unpacking, they're dequantized to FP16/FP32 for GEMM operation with FP16/FP
 
 ### Fused Kernel in Inference Engine
 
-Fused kernel is used in AWQ to eliminate the performance bottleneck of launching separate kernels for intermediate scaling calculation. Referencing the equivalence identity introduced in the [formula](#activation-aware-scaling-factor), $X \cdot \operatorname{diag}(s)$ must be calculated online as X changes according to the input received whereas $\operatorname{diag}(s)^{-1}$ and $W$ are static matrix calculated and saved offline during calibration for online inferencing.
-It skips launching a separate kernel for the dot product computation of scaling with input tensor by attaching multiplication of $\operatorname{diag}(s)$ to the preceding normalization layer (e.g. LayerNorm, RMSNorm).
+Fused kernel is used in AWQ to eliminate the performance bottleneck of launching separate kernels for intermediate scaling calculation. Referencing the equivalence identity introduced in the [formula](#activation-aware-scaling-factor), $X \cdot \text{diag}(s)$ must be calculated online as X changes according to the input received whereas $\text{diag}(s)^{-1}$ and $W$ are static matrix calculated and saved offline during calibration for online inferencing.
+It skips launching a separate kernel for the dot product computation of scaling with input tensor by attaching multiplication of $\text{diag}(s)$ to the preceding normalization layer (e.g. LayerNorm, RMSNorm).
 
 <small>Short hack: Layer normalization (LayerNorm) normalizes every single token of in every sequence with the mean and variance calculated purely from the token's own embedding whereas RootMeanSquare Normalization (RMSNorm) normalizes the same as LayerNorm except it discard mean subtraction, performing proportional magnitude scaling only to shrink all dimensions proportionally. Discarding mean centering prevent shifting the origin of the coordinate system and the directional ray of feature vector, retaining the relative activation ratio and dominant spikes relative to the origin.</small>
