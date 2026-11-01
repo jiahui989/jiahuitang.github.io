@@ -84,15 +84,18 @@ $$\text{packed\ val} = [\underbrace{w_7}{\text{bits 28-31}} \mid \dots \mid \und
 
 <div style="overflow-x: auto; margin-bottom: 20px;">
 
-$$w_i = \underbrace{
+$$
+\begin{aligned}
+w_i &= \underbrace{
   \left(
-    \underbrace{\text{packed\ val}}_{\text{32-bit UINT32 register holding 8x INT4 weights}}
+    \underbrace{\text{packed val}}_{\text{32-bit UINT32 register}}
     \gg
-    \underbrace{4 \cdot i}_{\text{Bit offset to target } i\text{-th weight}}
+    \underbrace{4 \cdot i}_{\text{Bit offset}}
   \right)
-}_{\text{Moves desired 4-bit weight } w_i \text{ down to bits 0--3}}
+}_{\text{Moves desired 4-bit weight down to bits 0--3}}
 \&
-\underbrace{\text{0x0F}}_{\text{4-bit mask (binary } 00001111_2 \text{ / decimal } 15)}
+\underbrace{\text{0x0F}}_{\text{4-bit mask}}
+\end{aligned}
 $$
 
 </div>
