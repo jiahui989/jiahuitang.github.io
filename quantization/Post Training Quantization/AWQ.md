@@ -86,7 +86,7 @@ $$\text{packed\ val} = [\underbrace{w_7}{\text{bits 28-31}} \mid \dots \mid \und
 
 $$w_i = \underbrace{
   \left(
-    \underbrace{\text{packed\_val}}_{\text{32-bit UINT32 register holding 8x INT4 weights}}
+    \underbrace{\text{packed\ val}}_{\text{32-bit UINT32 register holding 8x INT4 weights}}
     \gg
     \underbrace{4 \cdot i}_{\text{Bit offset to target } i\text{-th weight}}
   \right)
