@@ -68,15 +68,11 @@ $$H_{-q}^{-1} = H^{-1} - \frac{1}{[H^{-1}]_{qq}} H^{-1}_{:,q} H^{-1}_{q,:}$$
 GPTQ quantizes weights by columns in a fixed left to right order and precompute the Cholesky square roots of the inverse Hessian matrix into the static upper-triangular matrix $U$ upfront, resulted in the same error propagation as OBQ but as its normalized square root counterpart. Both OBQ and GPTQ optimizes for the same reconstruction error objective but GPTQ achieves numerical stability by factorizing the inverse Hessian matrix once at the beginning, eliminating the FP rounding error accumulation that causes numerical instability, drifting and distortion in iterative updates. 
 
 Piecewise formula for all elements of $L_{ij}$
-<div style="overflow-x: auto; margin-bottom: 20px;">
-
 $$L_{ij} = \begin{cases} 
 0 & \text{if } i < j \quad \text{(Above Diagonal)} \\[6pt]
 \sqrt{A_{jj} - \sum_{k=1}^{j-1} L_{jk}^2} & \text{if } i = j \quad \text{(Diagonal)} \\[12pt]
 \frac{1}{L_{jj}} \left( A_{ij} - \sum_{k=1}^{j-1} L_{ik} L_{jk} \right) & \text{if } i > j \quad \text{(Below Diagonal)}
 \end{cases}$$
-
-</div>
 
 This makes up the Cholesky Decomposition of Inverse Hessian Matrix for GPTQ, $U$:
 $$H^{-1} = LL^\top = U^\top U, \quad U = L^\top$$
@@ -92,10 +88,15 @@ The computational complexity comes from 2 largest computation stages in GPTQ:
     * The computation complexity of a single group of blocks are $\mathcal{O}(d_{\text{row}})\cdot\mathcal{O}(d_{\text{col}})\cdot B$, where $B$ is the block's group size.
     * In a single model layer, there are approximately $\frac{d_{\text{col}}}{B}$.
     * The total complexity per layer is:
-    <div style="overflow-x: auto; margin-bottom: 20px;">
-
     $$\text{Total Complexity per Layer} =
-    O\Bigg(\underbrace{d_{\text{row}} \cdot d_{\text{col}} \cdot B \cdot \frac{d_{\text{col}}}{B}}_{\text{block-wise error propagation}} + \underbrace{d_{\text{col}}^3}_{\text{Cholesky (one-time)}} \Bigg) = O\Big(
-    \underbrace{d_{\text{row}} \cdot d_{\text{col}}^2}_{\text{propagation}} + \underbrace{d_{\text{col}}^3}_{\text{Cholesky}} \Big)$$
-
-    </div>
+    O\Bigg(
+    \underbrace{d_{\text{row}} \cdot d_{\text{col}} \cdot B \cdot \frac{d_{\text{col}}}{B}}_{\text{block-wise error propagation}}
+    +
+    \underbrace{d_{\text{col}}^3}_{\text{Cholesky (one-time)}}
+    \Bigg)
+    =
+    O\Big(
+    \underbrace{d_{\text{row}} \cdot d_{\text{col}}^2}_{\text{propagation}}
+    +
+    \underbrace{d_{\text{col}}^3}_{\text{Cholesky}}
+    \Big)$$
