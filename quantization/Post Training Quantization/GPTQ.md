@@ -73,13 +73,15 @@ $$H_{-q}^{-1} = H^{-1} - \frac{1}{[H^{-1}]_{qq}} H^{-1}_{:,q} H^{-1}_{q,:}$$
 
 GPTQ quantizes weights by columns in a fixed left-to-right order and precomputes the Cholesky square roots of the inverse Hessian matrix into the static upper-triangular matrix $U$ upfront, resulting in a more efficient implementation.
 
-Piecewise formula for all elements of $L_{ij}$:
-
-$$L_{ij} = \begin{cases}
-0 & \text{if } i < j \quad \text{(Above Diagonal)} \\[6pt]
-\sqrt{A_{jj} - \sum_{k=1}^{j-1} L_{jk}^2} & \text{if } i = j \quad \text{(Diagonal)} \\[12pt]
-\frac{1}{L_{jj}} \left( A_{ij} - \sum_{k=1}^{j-1} L_{ik} L_{jk} \right) & \text{if } i > j \quad \text{(Below Diagonal)}
-\end{cases}$$
+Let \(A = H^{-1}\). The piecewise formula for all elements of $L_{ij}$:
+$$
+L_{ij} =
+\begin{cases}
+0, & i < j \quad \text{(above the diagonal)} \\
+\sqrt{A_{jj} - \sum_{k=1}^{j-1} L_{jk}^2}, & i = j \quad \text{(diagonal)} \\
+\frac{1}{L_{jj}} \left( A_{ij} - \sum_{k=1}^{j-1} L_{ik} L_{jk} \right), & i > j \quad \text{(below the diagonal)}
+\end{cases}
+$$
 
 This makes up the Cholesky decomposition of the inverse Hessian matrix for GPTQ, $U$:
 $$H^{-1} = LL^\top = U^\top U, \quad U = L^\top$$
