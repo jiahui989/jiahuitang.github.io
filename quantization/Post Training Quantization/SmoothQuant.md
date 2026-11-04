@@ -11,7 +11,6 @@ SmoothQuant realizes these quantization difficulties and proposed to migrate the
 $$s_j = \frac{\max(|X_j|)^{\alpha}}{\max(|W_j|)^{1-\alpha}}$$
 
 Thus, the activations and weights are scaled as follows:
-$$\mathbf{Y} = (\mathbf{X} \, \operatorname{diag}(s)^{-1}) \cdot (\operatorname{diag}(s) \, \mathbf{W}) = \hat{\mathbf{X}} \hat{\mathbf{W}}$$
+$$\mathbf{Y} = (\mathbf{X} \, \text{diag}(s)^{-1}) \cdot (\text{diag}(s) \, \mathbf{W}) = \hat{\mathbf{X}} \hat{\mathbf{W}}$$
 
-SmoothQuant applies scale smoothing on input activations of self-attention and feed-forward layers and quantizes compute-heavy operations i.e. all linear layers, BMM in attention layers to W8A8 (INT8). It keeps lightweight operations e.g. LayerNorm, Softmax in FP16. With this, the inference latency and memory usage are reduced compared
-with the mixed-precision activation quantization baseline.
+SmoothQuant applies scale smoothing on input activations of self-attention and feed-forward layers and quantizes compute-heavy operations i.e. all linear layers, BMM in attention layers to W8A8 (INT8). It keeps lightweight operations e.g. LayerNorm, Softmax in FP16. With this, the inference latency and memory usage are reduced compared to the mixed-precision activation quantization baseline.
