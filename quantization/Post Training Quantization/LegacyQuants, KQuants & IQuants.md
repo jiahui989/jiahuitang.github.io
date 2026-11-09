@@ -8,24 +8,27 @@ $$\text{Total Effective bits per Weights }(bpw)=b_{w}+\frac{b_{s}+z\cdot b_{z}}{
 $$\Delta VRAM_{\%} = \left( \frac{b_{s} + z \cdot b_{z}}{B \cdot b_{w}} \right) \times 100\%$$
 
 $$
+\small
 \begin{aligned}
-&\text{\small{\textbf{Variable Legend:}}} \\
-&\text{\small{$bpw \quad :$ Total effective bits per weight.}} \\
-&\text{\small{$b_{w} \quad :$ Base bit-width of the quantized weights (e.g., 4 for INT4, 8 for INT8).}} \\
-&\text{\small{$B \quad :$ Block size / group size (e.g., 32, 64, 128).}} \\
-&\text{\small{$b_{s} \quad :$ Bit-width of the scale parameter (typically 16 for FP16 or BF16).}} \\
-&\text{\small{$z \quad :$ Binary flag for zero-point ($z = 1$ if asymmetric, $z = 0$ if symmetric).}} \\
-&\text{\small{$b_{z} \quad :$ Bit-width of the zero-point parameter (typically equal to $b_{w}$ if packed, or 16 if float).}} \\
-&\text{\small{$\Delta VRAM_{\%} :$ Percentage increase in VRAM footprint relative to unquantized base weight storage.}}
+\text{\textbf{Variable Legend:}} \\
+bpw &\quad\text{: Total effective bits per weight.} \\
+b_{w} &\quad\text{: Base bit-width of the quantized weights (e.g., 4 for INT4, 8 for INT8).} \\
+B &\quad\text{: Block size / group size (e.g., 32, 64, 128).} \\
+b_{s} &\quad\text{: Bit-width of the scale parameter (typically 16 for FP16 or BF16).} \\
+z &\quad\text{: Binary flag for zero-point (}z = 1\text{ if asymmetric, }z = 0\text{ if symmetric).} \\
+b_{z} &\quad\text{: Bit-width of the zero-point parameter (typically equal to }b_{w}\text{ if packed, or 16 if float).} \\
+\Delta VRAM_{\%} &\quad\text{: Percentage increase in VRAM footprint relative to unquantized base weight storage.}
 \end{aligned}
 $$
 
 Given a block with 32 weights, symmetrically quantizing it resulted in bits-per-weight (bpw) and additional HBM/VRAM overhead:
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 &bpw_{B=32} = 4 + \frac{16 + 0 \cdot 4}{32} = 4 + \frac{16}{32} = 4.5 \text{ bits per weight} \\
 &\Delta VRAM_{\% (B=32)} = \left( \frac{16 + 0 \cdot 4}{32 \cdot 4} \right) \times 100\% = \frac{16}{128} \times 100\% = \mathbf{12.50\%} \\[1.5em]
-\end{aligned}$$
+\end{aligned}
+$$
 
 While the bpw and percentage of VRAM overhead stays constant at 4.5bpw and 12.50% respectively, the absolute VRAM required scales linearly with the total number of weight groups formed from the model. Consequently, quantizing larger models consumes more VRAM just for its quantization parameters, proved by the following relationship between number of weights and bpw:
 
