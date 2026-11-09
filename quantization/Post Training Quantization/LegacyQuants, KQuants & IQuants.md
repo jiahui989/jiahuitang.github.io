@@ -4,7 +4,9 @@ Early naive quantization techniques quantizes weights to lower precision bits us
 Per-group (block-wise) quantization granularity groups a subset of weights together as a subvector that shares the same quantization parameters - a refined approach compared to per-tensor. With the following formulae in calculating the metadata memory overhead introduced by per group quantization:
 
 $$\text{Total Effective bits per Weights }(bpw)=b_{w}+\frac{b_{s}+z\cdot b_{z}}{B}$$
+
 $$\Delta VRAM_{\%} = \left( \frac{b_{s} + z \cdot b_{z}}{B \cdot b_{w}} \right) \times 100\%$$
+
 $$
 \begin{aligned}
 &\text{\small{\textbf{Variable Legend:}}} \\
@@ -20,12 +22,10 @@ $$
 
 Given a block with 32 weights, symmetrically quantizing it resulted in bits-per-weight (bpw) and additional HBM/VRAM overhead:
 
-$$
-\begin{aligned}
-    &bpw_{B=32} = 4 + \frac{16 + 0 \cdot 4}{32} = 4 + \frac{16}{32} = 4.5 \text{ bits per weight} \\
-    &\Delta VRAM_{\% (B=32)} = \left( \frac{16 + 0 \cdot 4}{32 \cdot 4} \right) \times 100\% = \frac{16}{128} \times 100\% = \mathbf{12.50\%} \\[1.5em]
-\end{aligned}
-$$
+$$\begin{aligned}
+&bpw_{B=32} = 4 + \frac{16 + 0 \cdot 4}{32} = 4 + \frac{16}{32} = 4.5 \text{ bits per weight} \\
+&\Delta VRAM_{\% (B=32)} = \left( \frac{16 + 0 \cdot 4}{32 \cdot 4} \right) \times 100\% = \frac{16}{128} \times 100\% = \mathbf{12.50\%} \\[1.5em]
+\end{aligned}$$
 
 While the bpw and percentage of VRAM overhead stays constant at 4.5bpw and 12.50% respectively, the absolute VRAM required scales linearly with the total number of weight groups formed from the model. Consequently, quantizing larger models consumes more VRAM just for its quantization parameters, proved by the following relationship between number of weights and bpw:
 
@@ -110,13 +110,13 @@ $$
 
 </div>
 
-All quantization parameters and quantized weights are saved. During online inference, the reconstructed floating-point scale and offset are applied during the linear transformation::
+All quantization parameters and quantized weights are saved. During online inference, the reconstructed floating-point scale and offset are applied during the linear transformation:
 
 $$w_{i,j} = \underbrace{(d \cdot d_i)}_{\text{Reconstructed Scale } S_i} \cdot \, q_{i,j} \; - \; \underbrace{(m \cdot m_i)}_{\text{Reconstructed Min } M_i}$$
 
-$$S_j = \left(\frac{\max_j(d_j)}{\text{master\_divisor}}\right) \cdot \text{round}\left(\frac{d_j}{d}\right) = \frac{\max_j(d_j) \cdot \text{round}\left(\frac{d_j}{d}\right)}{\text{master\_divisor}}$$
+$$S_{j} = \left(\frac{\max_{j}(d_j)}{\text{master\_divisor}}\right) \cdot \text{round}\left(\frac{d_j}{d}\right) = \frac{\max_{j}(d_j) \cdot \text{round}\left(\frac{d_j}{d}\right)}{\text{master\_divisor}}$$
 
-$$M_j = \left(\frac{\max_j(m_j)}{\text{master\_divisor}}\right) \cdot \text{round}\left(\frac{m_j}{d_{min}}\right) = \frac{\max_j(m_j) \cdot \text{round}\left(\frac{m_j}{d_{min}}\right)}{\text{master\_divisor}}$$
+$$M_j = \left(\frac{\max_{j}(m_j)}{\text{master\_divisor}}\right) \cdot \text{round}\left(\frac{m_j}{d_{\min}}\right) = \frac{\max_{j}(m_j) \cdot \text{round}\left(\frac{m_j}{d_{\min}}\right)}{\text{master\_divisor}}$$
 
 <small>
 
@@ -182,17 +182,15 @@ $$
 This architecture differs from traditional quantization techniques which downscale existing full-precision weights to the targetted lower-bits and saving the quantization parameters for dequantization weights before linear transformation. It structurally becomes a multi-component tensor payload containing a **hardcoded codebook index / grid indices** that points to the optimal lattice coordinate / geometrical pattern, a **sign bitmask** dictating the sign of each value in the lattice coordinate and **scale factor** for scaling the lattice coordinates to their true FP values. 
 
 Lastly, the reconstruction error between the full-precision weight and dequantized quantized weights are calculated as follows:
-$$
-\text{Loss}_{\text{WMSE}} =
-\sum_{i} I_i \cdot \big( W_i - \hat{\mathbf{W}}_i \big)^2 \quad \text{where } \hat{\mathbf{W}}_i = d \cdot \Big( \text{sign}(\mathbf{b}_i) \odot \mathbf{c}_{\text{idx}} \Big)
-$$
+
+$$\text{Loss}_{\text{WMSE}} =
+\sum_{i} I_i \cdot \big( W_i - \hat{\mathbf{W}}_i \big)^2 \quad \text{where } \hat{\mathbf{W}}_i = d \cdot \Big( \text{sign}(\mathbf{b}_i) \odot \mathbf{c}_{\text{idx}} \Big)$$
 
 During quantization phase, this evaluation loop repeats across a dense grid of candidate scale factor $d$ for each vector weight block. Once the $d$ and $l_i$ that resulted in the least WMSE is found, the optimal scale factor, grid index, and sign bitmask combination are written to disk and the unquantized weights are discarded before moving to quantizing the next layer.
 
 During online inference, quantized metadata i.e. the bitmasks, grid indices and block scales is streamed directly into CPU registers or GPU SRAM, where low-bit representations are dynamically reconstructed on-the-fly into full FP16 or BF16 floating-point weights:
-$$
-\hat{\mathbf{W}}_i =
-d \cdot \Big( \text{sign}(\mathbf{b}_i) \odot \mathbf{c}_{\text{idx}} \Big) \quad \text{where } \mathbf{c}_{\text{idx}} \in \{\mathbb{D}_4, \mathbb{E}_8\}
-$$
+
+$$\hat{\mathbf{W}}_i =
+d \cdot \Big( \text{sign}(\mathbf{b}_i) \odot \mathbf{c}_{\text{idx}} \Big) \quad \text{where } \mathbf{c}_{\text{idx}} \in \{\mathbb{D}_4, \mathbb{E}_8\}$$
 
 In summary, I-Quants successfully resolves representation space bottlenecks of ultra-low bit regimes via swapping scalar quantization with vector quantization while minimizing memory overhead by streaming low-bits metadata during inference, which would otherwise incur high quantization error in K-Quants. However, I-Quants trades improvement in memory bandwidth and storage compression for an increase in computational overhead (arithmetic complexity) to perform bit shifts and masking operations for weights reconstruction on-the-fly, which is absent in K-Quants. Neither is a singular best choice as the approach selected depends on hardware constraints and target precision. K-Quant remains optimal at medium-to-high bits (4 to 8 bits) for when VRAM is sufficient, maximizing throughput of GPU kernel / CPU registers. In contrast, I-Quants excels at extremely low-bit regimes (2 to 3 bits) under restrictive memory bandwidth while attempting to preserve the representation capacity of model weights and accuracy. 
