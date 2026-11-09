@@ -5,7 +5,9 @@ Per-group (block-wise) quantization granularity groups a subset of weights toget
 
 $$\text{Total Effective bits per Weights }(bpw)=b_{w}+\frac{b_{s}+z\cdot b_{z}}{B}$$
 
-$$\Delta \text{VRAM}_{\%} = \left( \frac{b_{s} + z \cdot b_{z}}{B \cdot b_{w}} \right) \times 100\%$$
+$$
+\Delta \text{VRAM}_{\text{pct}} = \left( \frac{b_{s} + z \cdot b_{z}}{B \cdot b_{w}} \right) \times 100
+$$
 
 $$
 \begin{aligned}
@@ -16,7 +18,7 @@ B &\quad\text{: Block size / group size (e.g., 32, 64, 128).} \\
 b_{s} &\quad\text{: Bit-width of the scale parameter (typically 16 for FP16 or BF16).} \\
 z &\quad\text{: Binary flag for zero-point (}z = 1\text{ if asymmetric, }z = 0\text{ if symmetric).} \\
 b_{z} &\quad\text{: Bit-width of the zero-point parameter (typically equal to }b_{w}\text{ if packed, or 16 if float).} \\
-\Delta \text{VRAM}_{\%} &\quad\text{: Percentage increase in VRAM footprint relative to unquantized base weight storage.}
+\Delta \text{VRAM}_{\text{pct}} &\quad\text{: Percentage increase in VRAM footprint relative to unquantized base weight storage.}
 \end{aligned}
 $$
 
@@ -24,8 +26,8 @@ Given a block with 32 weights, symmetrically quantizing it resulted in bits-per-
 
 $$
 \begin{aligned}
-&\text{bpw}_{B=32} = 4 + \frac{16 + 0 \cdot 4}{32} = 4 + \frac{16}{32} = 4.5 \text{ bits per weight} \\
-&\Delta \text{VRAM}_{\%\,(B=32)} = \left( \frac{16 + 0 \cdot 4}{32 \cdot 4} \right) \times 100\% = \frac{16}{128} \times 100\% = \mathbf{12.50\%}
+\text{bpw}_{B=32} &= 4 + \frac{16 + 0 \cdot 4}{32} = 4 + \frac{16}{32} = 4.5 \text{ bits per weight} \\
+\Delta \text{VRAM}_{\text{pct}} &= \frac{16 + 0 \cdot 4}{32 \cdot 4} \times 100 = \frac{16}{128} \times 100 = \mathbf{12.50}
 \end{aligned}
 $$
 
@@ -116,12 +118,15 @@ All quantization parameters and quantized weights are saved. During online infer
 
 $$w_{i,j} = \underbrace{(d \cdot d_i)}_{\text{Reconstructed Scale } S_i} \cdot \, q_{i,j} \; - \; \underbrace{(m \cdot m_i)}_{\text{Reconstructed Min } M_i}$$
 
-$$S_{j} = \left(\frac{\max_{j}(d_j)}{\text{master\_divisor}}\right) \cdot \text{round}\left(\frac{d_j}{d}\right) = \frac{\max_{j}(d_j) \cdot \text{round}\left(\frac{d_j}{d}\right)}{\text{master\_divisor}}$$
+$$
+S_{j} = \left(\frac{\max_{j}(d_{j})}{D_{\text{master}}}\right) \cdot \operatorname{round}\left(\frac{d_{j}}{d}\right) = \frac{\max_{j}(d_{j}) \cdot \operatorname{round}\left(\frac{d_{j}}{d}\right)}{D_{\text{master}}}
+$$
 
-$$M_j = \left(\frac{\max_{j}(m_j)}{\text{master\_divisor}}\right) \cdot \text{round}\left(\frac{m_j}{d_{\min}}\right) = \frac{\max_{j}(m_j) \cdot \text{round}\left(\frac{m_j}{d_{\min}}\right)}{\text{master\_divisor}}$$
+$$
+M_{j} = \left(\frac{\max_{j}(m_{j})}{D_{\text{master}}}\right) \cdot \operatorname{round}\left(\frac{m_{j}}{d_{\min}}\right) = \frac{\max_{j}(m_{j}) \cdot \operatorname{round}\left(\frac{m_{j}}{d_{\min}}\right)}{D_{\text{master}}}
+$$
 
 <small>
-
 Note: $d_{j}$, $m_{j}$, $d$, $m$ are calculated and saved during the quantization process. 
 </small>
 
