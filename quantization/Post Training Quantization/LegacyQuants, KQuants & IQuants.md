@@ -119,11 +119,11 @@ All quantization parameters and quantized weights are saved. During online infer
 $$w_{i,j} = \underbrace{(d \cdot d_i)}_{\text{Reconstructed Scale } S_i} \cdot \, q_{i,j} \; - \; \underbrace{(m \cdot m_i)}_{\text{Reconstructed Min } M_i}$$
 
 $$
-S_{j} = \left(\frac{\max_{j}(d_{j})}{D_{\text{master}}}\right) \cdot \operatorname{round}\left(\frac{d_{j}}{d}\right) = \frac{\max_{j}(d_{j}) \cdot \operatorname{round}\left(\frac{d_{j}}{d}\right)}{D_{\text{master}}}
+S_{j} = \left(\frac{\max_{j}(d_{j})}{D_{\text{master}}}\right) \cdot \mathrm{round}\left(\frac{d_{j}}{d}\right) = \frac{\max_{j}(d_{j}) \cdot \mathrm{round}\left(\frac{d_{j}}{d}\right)}{D_{\text{master}}}
 $$
 
 $$
-M_{j} = \left(\frac{\max_{j}(m_{j})}{D_{\text{master}}}\right) \cdot \operatorname{round}\left(\frac{m_{j}}{d_{\min}}\right) = \frac{\max_{j}(m_{j}) \cdot \operatorname{round}\left(\frac{m_{j}}{d_{\min}}\right)}{D_{\text{master}}}
+M_{j} = \left(\frac{\max_{j}(m_{j})}{D_{\text{master}}}\right) \cdot \mathrm{round}\left(\frac{m_{j}}{d_{\min}}\right) = \frac{\max_{j}(m_{j}) \cdot \mathrm{round}\left(\frac{m_{j}}{d_{\min}}\right)}{D_{\text{master}}}
 $$
 
 <small>
