@@ -1,8 +1,3 @@
----
-layout: default
-title: Backstory for Generalized Post Training Quantization (GPTQ)
----
-
 # Backstory for Generalized Post Training Quantization (GPTQ)
 Inspired by Optimal Brain Surgeon (OBS) for neural network pruning and Optimal Brain Quantization (OBQ) for PTQ - both leverages the Hessian matrix of second order derivatives to model weight curvature and identify which weights can be safely quantized while minimizing the loss. The key idea is to reformulate quantization as an optimization problem:
 
@@ -59,7 +54,9 @@ $$\Delta W_{\text{remaining}} = E \times U_{\text{slice}}, \quad \Delta W_{\text
 
 This adjustment matrix maps how the quantization errors introduced by the current block of columns require compensating adjustments in the remaining unquantized columns across their respective rows.
 
-_<small>**Note**: The adjustment matrix is calculated under General Matrix-Matrix Multiplication (GEMM) Level 3 BLAS with arithmetic complexity of $2{n}^3$ and time complexity of $O\Big(n^3\Big)$ under the standard dense linear algebra model.</small>_
+_<small>
+**Note**: The adjustment matrix is calculated under General Matrix-Matrix Multiplication (GEMM) Level 3 BLAS with arithmetic complexity of $2{n}^3$ and time complexity of $O\Big(n^3\Big)$ under the standard dense linear algebra model.
+</small>_
 
 Then, the unquantized weight matrix is subtracted with this adjusting matrix $\Delta W_{\text{remaining}}$, resulting in an updated remaining unquantized weight matrix. The quantized weight matrix is retained separately.
 
@@ -74,6 +71,7 @@ $$H_{-q}^{-1} = H^{-1} - \frac{1}{[H^{-1}]_{qq}} H^{-1}_{:,q} H^{-1}_{q,:}$$
 GPTQ quantizes weights by columns in a fixed left-to-right order and precomputes the Cholesky square roots of the inverse Hessian matrix into the static upper-triangular matrix $U$ upfront, resulting in a more efficient implementation.
 
 Let \(A = H^{-1}\). The piecewise formula for all elements of $L_{ij}$:
+
 $$
 L_{ij} =
 \begin{cases}
