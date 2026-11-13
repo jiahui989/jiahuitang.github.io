@@ -62,6 +62,7 @@ Then, the unquantized weight matrix is subtracted with this adjusting matrix $\D
 
 ## Cholesky Reformulation of Inverse Hessian Matrix
 OBQ quantizes one weight at a time $W_q$ and compensates the remaining weights $F$:
+
 $$\delta_F = -\frac{w_q - \text{quant}(w_q)}{[H_F^{-1}]_{qq}} \cdot (H_F^{-1})_{:,q}$$
 
 The inverse Hessian relative to the quantized weight $q$ is removed by Gaussian elimination (performed after every weight), forming a smaller $(d-1) \times (d-1)$ matrix for the next iteration:
