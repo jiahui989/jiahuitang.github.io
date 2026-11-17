@@ -11,26 +11,26 @@ When a query passes through an LLM, in both Prefill and Decode stages, attention
   <summary style="font-weight: 600; cursor: pointer; color: #7e7e7e; outline: none; user-select: none;">More on how LLM works</summary>
   <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e1e4e8; color: #24292e;">
   
-  On a high-level, a typical autoregressive LLM translates text into tokens via tokenization - a set of predefined vocabulary understood by the LLM. Each token is converted into a dense numerical vector called embedding that encodes the token's semantics within a vector space.
+On a high-level, a typical autoregressive LLM translates text into tokens via tokenization - a set of predefined vocabulary understood by the LLM. Each token is converted into a dense numerical vector called embedding that encodes the token's semantics within a vector space.
 
 
-  Each token embeddings are multiplied by 3 randomly initialized weight matrix: $W_Q$, $W_K$, $W_V$ to form its distinct representation of the Query ($Q$), Key ($K$), and Value ($V$) vectors. The $Q$, $K$, $V$ are the central components of the attention mechanism occuring at the attention head. $Q$ of a token interacts with every other token's  (or preceding tokens for causal masking) $K$ to compute attention weights, quantifying how strongly a token relates to the preceding tokens in context. These weights are then used to dynamically weight and adjust the degree of influence of each token on the current token being focused on via multiplying them with the corresponding other tokens' $V$. The attention score for the focused token are as follows:
+Each token embeddings are multiplied by 3 randomly initialized weight matrix: $W_Q$, $W_K$, $W_V$ to form its distinct representation of the Query ($Q$), Key ($K$), and Value ($V$) vectors. The $Q$, $K$, $V$ are the central components of the attention mechanism occuring at the attention head. $Q$ of a token interacts with every other token's  (or preceding tokens for causal masking) $K$ to compute attention weights, quantifying how strongly a token relates to the preceding tokens in context. These weights are then used to dynamically weight and adjust the degree of influence of each token on the current token being focused on via multiplying them with the corresponding other tokens' $V$. The attention score for the focused token are as follows:
 
 
-  $$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^{T}}{\sqrt{d_{k}}}\right)V$$
-  
-  $$
-  \small
-  \begin{aligned}
-  Q &:\quad\text{ A vector representing the type of information the token searches for in other attendable tokens.} \\
-  K^T &:\quad\text{ A transposed vector representing the type of information the token carries.} \\
-  V &:\quad\text{ A vector representing the actual information carried by the token or providable to other tokens.} \\
-  d_{k} &:\quad\text{ The dimension of the attention head.} 
-  \end{aligned}
-  $$
+$$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^{T}}{\sqrt{d_{k}}}\right)V$$
+
+$$
+\small
+\begin{aligned}
+Q &:\quad\text{ A vector representing the type of information the token searches for in other attendable tokens.} \\
+K^T &:\quad\text{ A transposed vector representing the type of information the token carries.} \\
+V &:\quad\text{ A vector representing the actual information carried by the token or providable to other tokens.} \\
+d_{k} &:\quad\text{ The dimension of the attention head.} 
+\end{aligned}
+$$
 
 
-  When Multi-Head Attention is used, the outputs from all individual attention heads are concatenated and multiplied by the linear projection matrix $W_O$. It proceeds with residual connection and layer normalization before FFN for next token prediction.
+When Multi-Head Attention is used, the outputs from all individual attention heads are concatenated and multiplied by the linear projection matrix $W_O$. It proceeds with residual connection and layer normalization before FFN for next token prediction.
 
   </div>
 </details>
@@ -55,6 +55,7 @@ $$
 
 
 $K_{Win}$ of the current query index $t$ is defined as:
+
 $$ K_{Win} = \{k \mid k \in [\max(0, t - W), t - 1]\} $$
 
 $$
@@ -183,6 +184,7 @@ K_{\mathrm{FP}} &:\quad \text{The full-precision key tensors}. \\
 \mathcal{K}_{\mathrm{Win}} &:\quad \text{The local sliding-window key positions.} \\
 \end{aligned}
 $$
+
 <br>
 
 $$(\mathcal{K}, \mathcal{V}) = (\mathcal{K}_Q, \mathcal{V}_Q) \cup (\mathcal{K}_{\text{FP}}, \mathcal{V}_{\text{FP}})$$
@@ -216,6 +218,7 @@ $$
     <summary style="font-weight: 600; cursor: pointer; color: #7e7e7e; outline: none; user-select: none;">More info on Prefill, KV Cache Organization and Decode:</summary>
     <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e1e4e8; color: #24292e;">
 <b>HyQuant Prefill:</b>
+
 HyQuant Prefill starts with identifying the vertical-line keys indexes to keep in full precision and reordering them to appear right before the full-precision current sliding window keys.
 
 $$
