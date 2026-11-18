@@ -18,12 +18,13 @@ Each token embeddings are multiplied by 3 randomly initialized weight matrix: $W
 $$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^{T}}{\sqrt{d_{k}}}\right)V$$
 
 $$
-\begin{aligned}
-\small Q &\quad\text{\small A vector representing the type of information the token searches for in other attendable tokens.} \\\\
-\small K^T &\quad\text{\small A transposed vector representing the type of information the token carries.} \\\\
-\small V &\quad\text{\small A vector representing the actual information carried by the token or providable to other tokens.} \\\\
-\small d_{k} &\quad\text{\small The dimension of the attention head.}
-\end{aligned}
+\small
+\begin{array}{l l}
+Q &\quad \text{A vector representing the type of information the token searches for in other attendable tokens.} \\
+K^T &\quad \text{A transposed vector representing the type of information the token carries.} \\
+V &\quad \text{A vector representing the actual information carried by the token or providable to other tokens.} \\
+d_{k} &\quad \text{The dimension of the attention head.}
+\end{array}
 $$
 
 When Multi-Head Attention is used, the outputs from all individual attention heads are concatenated and multiplied by the linear projection matrix $W_O$. It proceeds with residual connection and layer normalization before FFN for next token prediction.
