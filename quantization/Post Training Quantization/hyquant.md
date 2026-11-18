@@ -15,8 +15,6 @@ On a high-level, a typical autoregressive LLM translates text into tokens via to
 
 Each token embeddings are multiplied by 3 randomly initialized weight matrix: $W_Q$, $W_K$, $W_V$ to form its distinct representation of the Query ($Q$), Key ($K$), and Value ($V$) vectors. The $Q$, $K$, $V$ are the central components of the attention mechanism occuring at the attention head. $Q$ of a token interacts with every other token's  (or preceding tokens for causal masking) $K$ to compute attention weights, quantifying how strongly a token relates to the preceding tokens in context. These weights are then used to dynamically weight and adjust the degree of influence of each token on the current token being focused on via multiplying them with the corresponding other tokens' $V$. The attention score for the focused token are as follows:
 
-<div style="overflow-x: auto; margin-bottom: 20px;" align="center">
-
 $$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^{T}}{\sqrt{d_{k}}}\right)V$$
 
 $$
@@ -27,8 +25,6 @@ V &:\quad\text{A vector representing the actual information carried by the token
 d_{k} &:\quad\text{The dimension of the attention head.}
 \end{aligned}
 $$
-
-</div>
 
 When Multi-Head Attention is used, the outputs from all individual attention heads are concatenated and multiplied by the linear projection matrix $W_O$. It proceeds with residual connection and layer normalization before FFN for next token prediction.
 
