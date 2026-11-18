@@ -13,9 +13,9 @@ When a query passes through an LLM, in both Prefill and Decode stages, attention
   
 On a high-level, a typical autoregressive LLM translates text into tokens via tokenization - a set of predefined vocabulary understood by the LLM. Each token is converted into a dense numerical vector called embedding that encodes the token's semantics within a vector space.
 
-
 Each token embeddings are multiplied by 3 randomly initialized weight matrix: $W_Q$, $W_K$, $W_V$ to form its distinct representation of the Query ($Q$), Key ($K$), and Value ($V$) vectors. The $Q$, $K$, $V$ are the central components of the attention mechanism occuring at the attention head. $Q$ of a token interacts with every other token's  (or preceding tokens for causal masking) $K$ to compute attention weights, quantifying how strongly a token relates to the preceding tokens in context. These weights are then used to dynamically weight and adjust the degree of influence of each token on the current token being focused on via multiplying them with the corresponding other tokens' $V$. The attention score for the focused token are as follows:
 
+<div style="overflow-x: auto; margin-bottom: 20px;" align="center">
 
 $$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^{T}}{\sqrt{d_{k}}}\right)V$$
 
@@ -28,7 +28,7 @@ V &:\quad\text{ A vector representing the actual information carried by the toke
 d_{k} &:\quad\text{ The dimension of the attention head.} 
 \end{aligned}
 $$
-
+</div>
 
 When Multi-Head Attention is used, the outputs from all individual attention heads are concatenated and multiplied by the linear projection matrix $W_O$. It proceeds with residual connection and layer normalization before FFN for next token prediction.
 
@@ -221,6 +221,8 @@ $$
 
 HyQuant Prefill starts with identifying the vertical-line keys indexes to keep in full precision and reordering them to appear right before the full-precision current sliding window keys.
 
+<div style="overflow-x: auto; margin-bottom: 20px;" align="center">
+
 $$
 \begin{aligned}
 \mathcal{I}_{\mathrm{Win}} &= [L_{K} - W,\; L_{K}), \quad \mathcal{I}_{\mathrm{VL}} = \mathrm{Sort}\!\left(\mathrm{VTI}(Q, K, W, \rho)\right) \subseteq [0,\; L_{K} - W), \quad \mathcal{I}_{Q} = \mathrm{Sort}\!\left([0,\; L_{K} - W) \setminus \mathcal{I}_{\mathrm{VL}}\right)\\
@@ -247,7 +249,11 @@ W &:\quad \text{The pre-fixed local sliding-window size.} \\
 \end{aligned}
 $$
 
+</div>
+
 Attention scoring are executed separately across $K_{Win}$, $K_{VL}$ and $K_{Q}$. For $K_{Q}$, additional steps are taken to calculate the quantization scales for itself and for the $Q$ block. At the end of the Prefill stage, an output block $O_{b}$, i.e. the attention score for a block of $Q$ denoted as $Q_b$:
+
+<div style="overflow-x: auto; margin-bottom: 20px;" align="center">
 
 $$
 \begin{aligned}
@@ -276,9 +282,12 @@ V_{Q} &:\quad \text{The prefix value tiles corresponding to } \mathcal{K}_{Q}. \
 \end{aligned}
 $$
 
+</div>
+
 <b>HyQuant KV Cache Organization for Prefill to Decode transition:</b>
 During Prefill, the $K$ and $V$ tensors received are yet optimized into a mixed precision KV cache structure. Thus, KV cache organization (FREEZE) occurs right before the decode stage for this purpose, delegating quantization decision (groupwise) to it to avoid burdening every decode step with quantizing $K$ and $V$ tensors and re-scoring the attention of prefill tokens. At the end of FREEZE stage, the KV buffers i.e. $K_Q$, $V_Q$, $K_{VL}$, $V_{VL}$, $K_{Win}$, $V_{Win}$, $K_S$, $V_S$ are obtained.
 
+<div style="overflow-x: auto; margin-bottom: 20px;" align="center">
 $$(K^{\mathrm{Win}}, V^{\mathrm{Win}}) = \big(K_{:,:, -W:, :},\; V_{:,:, -W:, :}\big)$$
 $$\mathcal{I}_{\mathrm{VL}} = \mathrm{VTI}(Q_{\mathrm{tail}}, K, W, \rho), \quad (K^{\mathrm{VL}}, V^{\mathrm{VL}}) = \big(K_{:,:, \mathcal{I}_{\mathrm{VL}}, :},\; V_{:,:, \mathcal{I}_{\mathrm{VL}}, :}\big)$$
 
@@ -301,6 +310,8 @@ K^{Q},\, V^{Q} &:\quad \text{The packed low-bit quantized prefix KV buffers quan
 K^{S},\, V^{S} &:\quad \text{The empty full-precision staging KV buffer of capacity } W_{s} \text{ for newly generated decode tokens before being merged into the hybrid layout to avoid recomputing global token attention at every decode step.}
 \end{aligned}
 $$
+
+</div>
 
 <b>HyQuant Decode:</b>
 With KV buffers from FREEZE and a single token query $q_t$, decode starts with splitting $K^Q$ into $S$ chunks along the sequence axis for parallel attention scoring. In every $s$-th chunk ($s \in \{1, \dots, S\}$), its corresponding $\hat{K_s}$ and $\hat{V_s}$ are dequantized on the fly from packed low-bit storage and $q_{t} \in \mathbb{R}^{B \times H_{Q} \times d}$ is reshaped by grouping them to g of its KV heads $q_{t}^{g} \in \mathbb{R}^{B \times H_{KV} \times g \times d}$. $q_{t}^{g}$ is then sliced per batch item and KV head into 2D query tile: $\tilde{q}_{t} \in \mathbb{R}^{g \times d}$ to use GEMMs in calculating the online softmax numerator $acc_s$ and denominator $l_s$, and running row-wise maximum attention score seen so far in the $s$. 
