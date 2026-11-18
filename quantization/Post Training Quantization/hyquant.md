@@ -94,6 +94,7 @@ d &:\quad \text{The head dimension.} \\
 \parallel &:\quad \text{Concatenation along the key sequence dimension.}
 \end{aligned}
 $$
+
 More on: [Prefill, KV Cache Identification and Decode stages](#prefill-kv-cache-organization-and-decode)
 
 A few takeaways / ablation studies on HyQuant:
@@ -225,7 +226,6 @@ $$
 $$
 \begin{aligned}
 K_{\mathrm{Win}} = K_{:,:, \mathcal{I}_{\mathrm{Win}}, :}, \quad K_{\mathrm{VL}} &= K_{:,:, \mathcal{I}_{\mathrm{VL}}, :}, \quad K_{Q} = K_{:,:, \mathcal{I}_{Q}, :}
-
 \end{aligned}
 $$
 
@@ -246,8 +246,8 @@ Attention scoring are executed separately across $K_{Win}$, $K_{VL}$ and $K_{Q}$
 
 $$
 \begin{aligned}
-acc_{Q} &= \exp\!\left((Q_{b}^{Q} K_{Q}^{Q^{\top}})(s^{Q} s^{K})\alpha - m\right) V_{Q}, &\qquad \ell_{Q} &= \sum \exp\!\left((Q_{b}^{Q} K_{Q}^{Q^{\top}})(s^{Q} s^{K})\alpha - m\right) \\[6pt]
-acc_{\mathrm{VL}} &= \exp\!\left(Q_{b} K_{\mathrm{VL}}^{\top}\alpha - m\right) V_{\mathrm{VL}}, &\qquad \ell_{\mathrm{VL}} &= \sum \exp\!\left(Q_{b} K_{\mathrm{VL}}^{\top}\alpha - m\right) \\[6pt]
+acc_{Q} &= \exp\!\left((Q_{b}^{Q} K_{Q}^{Q^{\top}})(s^{Q} s^{K})\alpha - m\right) V_{Q}, &\qquad \ell_{Q} &= \sum \exp\!\left((Q_{b}^{Q} K_{Q}^{Q^{\top}})(s^{Q} s^{K})\alpha - m\right) \\\\
+acc_{\mathrm{VL}} &= \exp\!\left(Q_{b} K_{\mathrm{VL}}^{\top}\alpha - m\right) V_{\mathrm{VL}}, &\qquad \ell_{\mathrm{VL}} &= \sum \exp\!\left(Q_{b} K_{\mathrm{VL}}^{\top}\alpha - m\right) \\\\[6pt]
 acc_{\mathrm{Win}} &= \exp\!\left(\mathcal{M}(Q_{b} K_{\mathrm{Win}}^{\top})\alpha - m\right) V_{\mathrm{Win}}, &\qquad \ell_{\mathrm{Win}} &= \sum \exp\!\left(\mathcal{M}(Q_{b} K_{\mathrm{Win}}^{\top})\alpha - m\right) \\[8pt]
 O_{b} &= \frac{acc_{Q} + acc_{\mathrm{VL}} + acc_{\mathrm{Win}}}{\ell_{Q} + \ell_{\mathrm{VL}} + \ell_{\mathrm{Win}}}
 \end{aligned}
@@ -277,13 +277,14 @@ $$
 During Prefill, the $K$ and $V$ tensors received are yet optimized into a mixed precision KV cache structure. Thus, KV cache organization (FREEZE) occurs right before the decode stage for this purpose, delegating quantization decision (groupwise) to it to avoid burdening every decode step with quantizing $K$ and $V$ tensors and re-scoring the attention of prefill tokens. At the end of FREEZE stage, the KV buffers i.e. $K_Q$, $V_Q$, $K_{VL}$, $V_{VL}$, $K_{Win}$, $V_{Win}$, $K_S$, $V_S$ are obtained.
 
 $$(K^{\mathrm{Win}}, V^{\mathrm{Win}}) = \big(K_{:,:, -W:, :},\; V_{:,:, -W:, :}\big)$$
+
 $$\mathcal{I}_{\mathrm{VL}} = \mathrm{VTI}(Q_{\mathrm{tail}}, K, W, \rho), \quad (K^{\mathrm{VL}}, V^{\mathrm{VL}}) = \big(K_{:,:, \mathcal{I}_{\mathrm{VL}}, :},\; V_{:,:, \mathcal{I}_{\mathrm{VL}}, :}\big)$$
 
 $$
 \mathcal{I}_{Q} = [0, N - W) \setminus \mathcal{I}_{\mathrm{VL}}, \quad (K^{Q}, V^{Q}) = \Big(\mathrm{Quant}_{B_{K}}(K_{:,:, \mathcal{I}_{Q}, :}; G),\; \mathrm{Quant}_{B_{V}}(V_{:,:, \mathcal{I}_{Q}, :}; G)\Big)
 $$
 
-$$\\[6pt]
+$$
 (K^{S}, V^{S}) = \emptyset_{W_{s}} (\text{initialized empty staging buffer}), \quad \mathrm{Free}(K, V)$$
 
 $$
@@ -304,4 +305,4 @@ With KV buffers from FREEZE and a single token query $q_t$, decode starts with s
 
 At the end of the parallel execution of prefix attention scoring, the global $m$ is calculated by taking the max across all $s$ chunks and scaling it on every $acc_s$ and $l_s$ by $\exp(m_s - m)$ for numerical stability. The $acc_s$ and $l_s$ is reduced/summed across $S$ dimension, leaving a single $l$ scalar ($\ell \in \mathbb{R}^{g \times 1}$) and $acc$ vector ($acc \in \mathbb{R}^{g \times d}$).
 
-The attention scoring for the full precision vertical-lines tokens ($K^{VL}$,$V^{VL}$), staging buffer ($K^{S}$,$V^{S}$) and sliding window ($K^{Win}$,$V^{Win}$) are executed sequentially the same as in Prefill stage, excluding the per-row causal mask for $K^{Win}$ as only a single token $q_t$ is processed to finally resulted in $O_t$.
+The attention scoring for the full precision vertical-lines tokens ($K^{VL}$, $V^{VL}$), staging buffer ($K^{S}$, $V^{S}$) and sliding window ($K^{Win}$, $V^{Win}$) are executed sequentially the same as in Prefill stage, excluding the per-row causal mask for $K^{Win}$ as only a single token $q_t$ is processed to finally resulted in $O_t$.
