@@ -34,6 +34,7 @@ W &:\quad \text{A pre-defined window size.} \\
 $$
 
 As the active sliding window is defined, its non-window prefix counterpart relative to the same query index $t$ is defined as:
+
 $$
 \begin{aligned}
 K_{\text{pre}}(t) = K \setminus K_{\text{Win}}(t)
@@ -248,7 +249,7 @@ $$
 \begin{aligned}
 acc_{Q} &= \exp\!\left((Q_{b}^{Q} K_{Q}^{Q^{\top}})(s^{Q} s^{K})\alpha - m\right) V_{Q}, &\qquad \ell_{Q} &= \sum \exp\!\left((Q_{b}^{Q} K_{Q}^{Q^{\top}})(s^{Q} s^{K})\alpha - m\right) \\\\
 acc_{\mathrm{VL}} &= \exp\!\left(Q_{b} K_{\mathrm{VL}}^{\top}\alpha - m\right) V_{\mathrm{VL}}, &\qquad \ell_{\mathrm{VL}} &= \sum \exp\!\left(Q_{b} K_{\mathrm{VL}}^{\top}\alpha - m\right) \\\\[6pt]
-acc_{\mathrm{Win}} &= \exp\!\left(\mathcal{M}(Q_{b} K_{\mathrm{Win}}^{\top})\alpha - m\right) V_{\mathrm{Win}}, &\qquad \ell_{\mathrm{Win}} &= \sum \exp\!\left(\mathcal{M}(Q_{b} K_{\mathrm{Win}}^{\top})\alpha - m\right) \\[8pt]
+acc_{\mathrm{Win}} &= \exp\!\left(\mathcal{M}(Q_{b} K_{\mathrm{Win}}^{\top})\alpha - m\right) V_{\mathrm{Win}}, &\qquad \ell_{\mathrm{Win}} &= \sum \exp\!\left(\mathcal{M}(Q_{b} K_{\mathrm{Win}}^{\top})\alpha - m\right) \\\\[8pt]
 O_{b} &= \frac{acc_{Q} + acc_{\mathrm{VL}} + acc_{\mathrm{Win}}}{\ell_{Q} + \ell_{\mathrm{VL}} + \ell_{\mathrm{Win}}}
 \end{aligned}
 $$
