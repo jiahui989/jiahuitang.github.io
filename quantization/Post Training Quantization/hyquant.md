@@ -19,10 +19,10 @@ $$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^{T}}{\sqrt{d_{k}}}\right)
 
 $$
 \begin{aligned}
-Q &:\quad\text{A vector representing the type of information the token searches for in other attendable tokens.} \\
-K^T &:\quad\text{A transposed vector representing the type of information the token carries.} \\
-V &:\quad\text{A vector representing the actual information carried by the token or providable to other tokens.} \\
-d_{k} &:\quad\text{The dimension of the attention head.}
+Q &\quad\text{A vector representing the type of information the token searches for in other attendable tokens.} \\\\
+K^T &\quad\text{A transposed vector representing the type of information the token carries.} \\\\
+V &\quad\text{A vector representing the actual information carried by the token or providable to other tokens.} \\\\
+d_{k} &\quad\text{The dimension of the attention head.}
 \end{aligned}
 $$
 
