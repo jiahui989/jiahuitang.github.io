@@ -123,19 +123,33 @@ whereby $\grave{U}$ and $D$ are computed as follow to get the reconstructed prox
 
 **Upper Triangular Matrix $U$**
 
-$$U_{ij} = \begin{cases} \dfrac{1}{D_{jj}} \left(H_{ij} - \sum_{k=j+1}^{n} U_{ik} D_{kk} U_{jk}\right), & i < j \quad \text{(above the diagonal)} \\ 1, & i = j \quad \text{(diagonal)} \\ 0, & i > j \quad \text{(below the diagonal)} \end{cases}$$
+$$
+U_{ij} = \begin{cases}
+\displaystyle\frac{1}{D_{jj}} \left(H_{ij} - \sum_{k=j+1}^{n} U_{ik} D_{kk} U_{jk}\right), & i < j \quad \text{(above the diagonal)} \\[10pt]
+1, & i = j \quad \text{(diagonal)} \\[6pt]
+0, & i > j \quad \text{(below the diagonal)}
+\end{cases}
+$$
 
 **Diagonal Matrix $D$**
 
-$$D_{ij} = \begin{cases} 0, & i < j \quad \text{(above the diagonal)} \\ H_{jj} - \sum_{k=j+1}^{n} U_{jk}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\ 0, & i > j \quad \text{(below the diagonal)} \end{cases}$$
+$$
+D_{ij} = \begin{cases}
+0, & i < j \quad \text{(above the diagonal)} \\[6pt]
+\displaystyle H_{jj} - \sum_{k=j+1}^{n} U_{jk}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\[10pt]
+0, & i > j \quad \text{(below the diagonal)}
+\end{cases}
+$$
 
 **Reconstructed Matrix $H = UDU^T$**
 
-$$H_{ij} = \begin{cases}
-\sum_{k=j}^{n} U_{ik} D_{kk} U_{jk}, & i < j \quad \text{(above the diagonal)} \\[6pt]
-D_{ii} + \sum_{k=i+1}^{n} U_{ik}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\[6pt]
-\sum_{k=i}^{n} U_{ik} D_{kk} U_{jk}, & i > j \quad \text{(below the diagonal)}
-\end{cases}$$
+$$
+H_{ij} = \begin{cases}
+\displaystyle\sum_{k=j}^{n} U_{ik} D_{kk} U_{jk}, & i < j \quad \text{(above the diagonal)} \\[10pt]
+\displaystyle D_{ii} + \sum_{k=i+1}^{n} U_{ik}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\[10pt]
+\displaystyle\sum_{k=i}^{n} U_{ik} D_{kk} U_{jk}, & i > j \quad \text{(below the diagonal)}
+\end{cases}
+$$
 
 $$\begin{aligned}
 U_{ij} &: \text{The } (i, j)\text{-th entry of } U \text{ (captures normalized linear dependencies between features } i \text{ and } j\text{).} \\
@@ -236,16 +250,23 @@ As manifested in the formula, the computation changed from $\sqrt n \times \sqrt
 
 Given $T(n)$ as the total number of scalar addition and subtraction is required for computing $H_nx$,
 
-$$T(n) = \begin{cases} 0, & n = 1 \quad \text{(base case: } H_1 = [1]\text{)} \cr 2\thinspace T\left(\dfrac{n}{2}\right) + n, & n = 2^m,\thickspace m \ge 1 \quad \text{(recursive butterfly step)} \end{cases}$$
+$$
+T(n) = \begin{cases}
+0, & n = 1 \quad \text{(base case: } H_1 = [1]\text{)} \\[8pt]
+2\,T\left(\displaystyle\frac{n}{2}\right) + n, & n = 2^m,\; m \ge 1 \quad \text{(recursive butterfly step)}
+\end{cases}
+$$
 
 Iterative Unrolling of $T(n)$:
 
-$$\begin{aligned}
-T(n) &= 2\thinspace T\left(\frac{n}{2}\right) + n \cr
-&= 2\left[2\thinspace T\left(\frac{n}{4}\right) + \frac{n}{2}\right] + n = 4\thinspace T\left(\frac{n}{4}\right) + 2n \cr
-&\thickspace\thickspace\vdots \cr
-&= 2^k\thinspace T\left(\frac{n}{2^k}\right) + k\thinspace n
-\end{aligned}$$
+$$
+\begin{aligned}
+T(n) &= 2\,T\left(\frac{n}{2}\right) + n \\[6pt]
+&= 2\left[2\,T\left(\frac{n}{4}\right) + \frac{n}{2}\right] + n = 4\,T\left(\frac{n}{4}\right) + 2n \\[6pt]
+&\quad\vdots \\[6pt]
+&= 2^k\,T\left(\frac{n}{2^k}\right) + k\,n
+\end{aligned}
+$$
 
 Setting the base-case termination condition $\dfrac{n}{2^k} = 1 \implies k = \log_2 n$ yields:
 
@@ -256,7 +277,9 @@ QuIP rounds weights one at a time and map it to a 1D scalar integer grid which i
 
 To maximize utilisation of the quantization space provided by the target bit-width, QuIP# replaces the 1D scalar quantization with 8D vector quantization (VQ) over the $E_8$ lattice - sphere packing in 8-bit dimensional space along with a 2-bit E8P Codebook. Firstly, it groups 8 consecutive weights into a single 8D vector and map it to the nearest lattice point in the E8 lattice space. $E_8$ lattice is the union of 2 disjoint 8D sets whose coordinates sum to an even integer (an integer or half-intege in $\mathbb{R}^8$):
 
-$$E_8 = D_8 \thickspace\cup\thickspace \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\lbrace v \in \mathbb{Z}^8 \thickspace\middle\vert\thickspace \sum_{i=1}^{8} v_i \text{ is even} \right\rbrace$$
+$$
+E_8 = D_8 \;\cup\; \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\{ v \in \mathbb{Z}^8 \;\middle\vert\; \sum_{i=1}^{8} v_i \text{ is even} \right\}
+$$
 
 $$\begin{aligned} 
 E_8 &: \text{The 8-dimensional Gosset lattice (provably optimal sphere-packing lattice in } \mathbb{R}^8\text{, formed by uniting two disjoint cosets).} \\ 
