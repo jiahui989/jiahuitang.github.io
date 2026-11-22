@@ -125,8 +125,8 @@ whereby $\grave{U}$ and $D$ are computed as follow to get the reconstructed prox
 
 $$
 U_{ij} = \begin{cases}
-\displaystyle\frac{1}{D_{jj}} \left(H_{ij} - \sum_{k=j+1}^{n} U_{ik} D_{kk} U_{jk}\right), & i < j \quad \text{(above the diagonal)} \\[10pt]
-1, & i = j \quad \text{(diagonal)} \\[6pt]
+\displaystyle\frac{1}{D_{jj}} \left(H_{ij} - \sum_{k=j+1}^{n} U_{ik} D_{kk} U_{jk}\right), & i < j \quad \text{(above the diagonal)} \\\\[10pt]
+1, & i = j \quad \text{(diagonal)} \\\\[6pt]
 0, & i > j \quad \text{(below the diagonal)}
 \end{cases}
 $$
@@ -135,8 +135,8 @@ $$
 
 $$
 D_{ij} = \begin{cases}
-0, & i < j \quad \text{(above the diagonal)} \\[6pt]
-\displaystyle H_{jj} - \sum_{k=j+1}^{n} U_{jk}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\[10pt]
+0, & i < j \quad \text{(above the diagonal)} \\\\[6pt]
+\displaystyle H_{jj} - \sum_{k=j+1}^{n} U_{jk}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\\\[10pt]
 0, & i > j \quad \text{(below the diagonal)}
 \end{cases}
 $$
@@ -145,8 +145,8 @@ $$
 
 $$
 H_{ij} = \begin{cases}
-\displaystyle\sum_{k=j}^{n} U_{ik} D_{kk} U_{jk}, & i < j \quad \text{(above the diagonal)} \\[10pt]
-\displaystyle D_{ii} + \sum_{k=i+1}^{n} U_{ik}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\[10pt]
+\displaystyle\sum_{k=j}^{n} U_{ik} D_{kk} U_{jk}, & i < j \quad \text{(above the diagonal)} \\\\[10pt]
+\displaystyle D_{ii} + \sum_{k=i+1}^{n} U_{ik}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\\\[10pt]
 \displaystyle\sum_{k=i}^{n} U_{ik} D_{kk} U_{jk}, & i > j \quad \text{(below the diagonal)}
 \end{cases}
 $$
@@ -226,7 +226,9 @@ $$U = \frac{1}{\sqrt{n}} H_n D$$
 $$
 \small
 \begin{aligned}
-H_n &: \text{The } n \times n \text{ Sylvester Hadamard matrix populated entirely with } +1 \text{ and } -1\text{.} \\ D &: \text{A random diagonal sign matrix } \mathrm{diag}(d_1, \dots, d_n) \text{ where } d_i \in \{-1, +1\} \text{ (injects randomness so structured inputs cannot align with } H_n\text{).} \\ \frac{1}{\sqrt{n}} &: \text{The normalization factor ensuring } U \text{ remains strictly orthogonal } (U^T U = I_n)\text{.} 
+H_n &: \text{The } n \times n \text{ Sylvester Hadamard matrix populated entirely with } +1 \text{ and } -1\text{.} \\
+D &: \text{A random diagonal sign matrix } \mathrm{diag}(d_1, \dots, d_n) \text{ where } d_i \in \{-1, +1\} \text{ (injects randomness so structured inputs cannot align with } H_n\text{).} \\ 
+\frac{1}{\sqrt{n}} &: \text{The normalization factor ensuring } U \text{ remains strictly orthogonal } (U^T U = I_n)\text{.} 
 \end{aligned}
 \small
 $$
@@ -252,7 +254,7 @@ Given $T(n)$ as the total number of scalar addition and subtraction is required 
 
 $$
 T(n) = \begin{cases}
-0, & n = 1 \quad \text{(base case: } H_1 = [1]\text{)} \\[8pt]
+0, & n = 1 \quad \text{(base case: } H_1 = [1]\text{)} \\\\[8pt]
 2\,T\left(\displaystyle\frac{n}{2}\right) + n, & n = 2^m,\; m \ge 1 \quad \text{(recursive butterfly step)}
 \end{cases}
 $$
@@ -261,9 +263,9 @@ Iterative Unrolling of $T(n)$:
 
 $$
 \begin{aligned}
-T(n) &= 2\,T\left(\frac{n}{2}\right) + n \\[6pt]
-&= 2\left[2\,T\left(\frac{n}{4}\right) + \frac{n}{2}\right] + n = 4\,T\left(\frac{n}{4}\right) + 2n \\[6pt]
-&\quad\vdots \\[6pt]
+T(n) &= 2\,T\left(\frac{n}{2}\right) + n \\\\[6pt]
+&= 2\left[2\,T\left(\frac{n}{4}\right) + \frac{n}{2}\right] + n = 4\,T\left(\frac{n}{4}\right) + 2n \\\\[6pt]
+&\quad\vdots \\\\[6pt]
 &= 2^k\,T\left(\frac{n}{2^k}\right) + k\,n
 \end{aligned}
 $$
@@ -278,7 +280,7 @@ QuIP rounds weights one at a time and map it to a 1D scalar integer grid which i
 To maximize utilisation of the quantization space provided by the target bit-width, QuIP# replaces the 1D scalar quantization with 8D vector quantization (VQ) over the $E_8$ lattice - sphere packing in 8-bit dimensional space along with a 2-bit E8P Codebook. Firstly, it groups 8 consecutive weights into a single 8D vector and map it to the nearest lattice point in the E8 lattice space. $E_8$ lattice is the union of 2 disjoint 8D sets whose coordinates sum to an even integer (an integer or half-intege in $\mathbb{R}^8$):
 
 $$
-E_8 = D_8 \;\cup\; \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\{ v \in \mathbb{Z}^8 \;\middle\vert\; \sum_{i=1}^{8} v_i \text{ is even} \right\}
+E_8 = D_8 \quad\cup\quad \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\lbrace v \in \mathbb{Z}^8 \quad\middle\vert\quad \sum_{i=1}^{8} v_i \text{ is even} \right\rbrace
 $$
 
 $$\begin{aligned} 
