@@ -8,7 +8,7 @@ $$\underbrace{\text{Incoherence Preprocessing}}_{\text{Scale + } U, V \text{ rot
 
 QuIP acts in the best interest to minimize the reconstruction error of layers output between dequantized quantized weights and the full precision weights: 
 
-$$\ell(\hat{W}) = \mathbf{E}_x\left[\left\|(\hat{W} - W)x\right\|^2\right] = \operatorname{tr}\left((\hat{W} - W)H(\hat{W} - W)^T\right)$$
+$$\ell(\hat{W}) = \mathbf{E}_x\left[\left\|(\hat{W} - W)x\right\|^2\right] = \mathrm{tr}\left((\hat{W} - W)H(\hat{W} - W)^T\right)$$
 
 $$
 \small
@@ -20,7 +20,7 @@ x \in \mathbb{R}^{n} &:\quad\text{ An input vector drawn uniformly at random fro
 \mathbf{E}_x[\cdot] &:\quad\text{ The expectation taken over the random calibration input vectors } x. \\
 \|\cdot\|^2 &:\quad\text{ The squared Euclidean ($L_2$) norm of the layer output error.} \\
 H &:\quad\text{ The second-moment matrix of the input vectors, interpreted as a proxy Hessian.} \\
-\operatorname{tr}(\cdot) &:\quad\text{ The matrix trace operator.}
+\mathrm{tr}(\cdot) &:\quad\text{ The matrix trace operator.}
 \end{aligned}
 \small
 $$
@@ -31,7 +31,7 @@ Additionally, [Greedy Local Search](#greedy-local-search) - a fine-tuning-free t
 Incoherence Preprocessing starts with a Kronecker product of random orthogonal matrices $U \in \mathbb{R}^{m \times m}$ and $V \in \mathbb{R}^{n \times n}$ for incoherence of full precision weights $W \in \mathbb{R}^{m \times n}$ and hessian $H \in \mathbb{R}^{n \times n}, SPD$. Kronecker product builds a larger block matrix ($n$, $n$) by sampling them from smaller matrix where size if the square root of the large block matrix ($\sqrt n$, $\sqrt n$), suppressing the computational complexity from $nO(n^2)$ to $nO(n^\frac{3}{2})$.
 
 The Hessian of the calibrated samples with a regularized damping factor for numerical stability is calculated as:
-$$H = \frac{1}{N} X^T X, \quad H = H + \alpha * \operatorname{mean}(\operatorname{diag}(H)) I$$
+$$H = \frac{1}{N} X^T X, \quad H = H + \alpha * \mathrm{mean}(\mathrm{diag}(H)) I$$
 
 $$
 \small
@@ -39,22 +39,22 @@ $$
 X &: \text{The calibration input activation matrix } (\in \mathbb{R}^{N \times n}\text{, collected over } N \text{ calibration tokens/samples).}\\
 H &:\quad \text{The proxy Hessian matrix } (\in \mathbb{R}^{n \times n}), \text{ damped to ensure strict positive definiteness.} \\
 \alpha &:\quad \text{The damping hyperparameter } (\in [0, 1]) \text{ controlling regularization strength.} \\
-\operatorname{mean}(\operatorname{diag}(H)) &:\quad \text{The average of the diagonal entries of } H, \text{ used to make damping scale-invariant.} \\
+\mathrm{mean}(\mathrm{diag}(H)) &:\quad \text{The average of the diagonal entries of } H, \text{ used to make damping scale-invariant.} \\
 I &:\quad \text{The } n \times n \text{ identity matrix.}
 \end{aligned}
 $$
 
 Before $W$ and $H$ matrix incoherence, diagonal scaling is applied to both terms to dampen their outliers. Quantizing $W$ with large outliers paired with small entries in $H$ directly increases the quantization step size by forcefully represent standard $W$ values in a limited scale range; Quantizing standard $W$ when its proxy Hessian $H$ contains large outliers amplifies the resulting $W$ quantization error by its large local curvature in $H$. Both scenarios are suboptimal in suppressing $\ell(\hat{W})$. Therefore, diagonal scaling balances the outliers across $W$ and $H$ via the $4^{th}$ root of the diagonal of $H$ to diagonal $W^TW$ ratio:
 
-$$\tilde{D} = \sqrt[4]{\operatorname{diag}(H) / \operatorname{diag}(W^T W)}$$
+$$\tilde{D} = \sqrt[4]{\mathrm{diag}(H) / \mathrm{diag}(W^T W)}$$
 
 $$
 \small
 \begin{aligned}
 \tilde{D} &:\quad \text{The } n \times n \text{ diagonal rescaling matrix used to balance the magnitudes of } H \text{ and } W. \\
 \sqrt[4]{\cdot} &:\quad \text{The element-wise fourth root applied along the diagonal.} \\
-\operatorname{diag}(H) &:\quad \text{The diagonal entries of the damped proxy Hessian matrix } H \text{ (representing input activation scale), i.e. per-channel self-energy.} \\
-\operatorname{diag}(W^T W) &:\quad \text{The diagonal entries of } W^T W \text{ (representing the squared } \ell_2\text{-norms of each column of } W\text{), i.e., Weight energy concentration.}
+\mathrm{diag}(H) &:\quad \text{The diagonal entries of the damped proxy Hessian matrix } H \text{ (representing input activation scale), i.e. per-channel self-energy.} \\
+\mathrm{diag}(W^T W) &:\quad \text{The diagonal entries of } W^T W \text{ (representing the squared } \ell_2\text{-norms of each column of } W\text{), i.e., Weight energy concentration.}
 \end{aligned}
 $$
 
@@ -70,7 +70,8 @@ H &:\quad \text{The proxy Hessian matrix } (\in \mathbb{R}^{n \times n}), \text{
 \end{aligned}
 $$
 
-The $W$ and $H$ matrix incoherence is then executed:
+The $W$ and $H$ matrix incoherence is then executed:  
+
 $$W = UWV^T; \quad H = VHV^T$$
 
 $$
@@ -87,7 +88,7 @@ Lastly, to ensure $W$ in its current incoherence space matches its original weig
   
 $$s = \rho \|W\|_F / \sqrt{mn}; \quad W = \frac{1}{2}\left(\frac{1}{s}W + 1\right)$$
 
-$$W = \operatorname{clamp}\left(W * (2^b - 1), 0, 2^b - 1\right)$$
+$$W = \mathrm{clamp}\left(W * (2^b - 1), 0, 2^b - 1\right)$$
 
 $$
 \small
@@ -97,7 +98,7 @@ s &:\quad \text{The quantization scale factor determined by the root-mean-square
 \|W\|_F &:\quad \text{The Frobenius norm of the transformed weight matrix } W. \\
 m, n &:\quad \text{The number of rows (output dimension) and columns (input dimension) of } W. \\
 b &:\quad \text{The target quantization bit-width } (\in \mathbb{N}) \text{ (e.g., } b = 2\text{).} \\
-\operatorname{clamp}(\cdot, 0, 2^b - 1) &:\quad \text{The element-wise clipping function restricting scaled weights to the integer grid } [0, 2^b - 1].
+\mathrm{clamp}(\cdot, 0, 2^b - 1) &:\quad \text{The element-wise clipping function restricting scaled weights to the integer grid } [0, 2^b - 1].
 \end{aligned}
 $$
 
@@ -141,7 +142,7 @@ i, j, k &: \text{Matrix row, column, and summation indices } (\in \{1, \dots, n\
 
 Upon LDL decomposition of proxy Hessian matrix, LDLQ iteratively quantizes the weight matrix by the column axis. In each column $k$, adaptive rounding adjusts $W_k$ using a linear feedback combination from the accumulated quantization errors across columns 1 to $k-1$, scaled by $\grave{U_k}$ from LDL decomposed $H$. 
 
-$$\hat{W}_k = \operatorname{clamp}\!\left(\mathcal{Q}\!\left(W_k + (W - \hat{W})\grave{U}_k\right), 0, 2^b - 1\right)$$
+$$\hat{W}_k = \mathrm{clamp}\!\left(\mathcal{Q}\!\left(W_k + (W - \hat{W})\grave{U}_k\right), 0, 2^b - 1\right)$$
 
 $$
 \small
@@ -151,7 +152,7 @@ W_k &:\quad \text{The } k\text{-th column of the pre-processed weight matrix } W
 W - \hat{W} &:\quad \text{The residual quantization error matrix from previously quantized columns } 1 \text{ to } k-1. \\
 \grave{U}_k &:\quad \text{The } k\text{-th column of the strictly upper-triangular feedback matrix } \grave{U} \text{ } (\in \mathbb{R}^{n \times n}). \\
 \mathcal{Q}(\cdot) &:\quad \text{The rounding subroutine } (\in \{\text{Near}, \text{Stoch}\}) \text{ mapping values to integers.} \\
-\operatorname{clamp}(\cdot, 0, 2^b - 1) &:\quad \text{The element-wise clipping function bounding quantized weights to the } b\text{-bit integer grid } [0, 2^b - 1].
+\mathrm{clamp}(\cdot, 0, 2^b - 1) &:\quad \text{The element-wise clipping function bounding quantized weights to the } b\text{-bit integer grid } [0, 2^b - 1].
 \end{aligned}
 $$
 
@@ -180,7 +181,7 @@ $$
 Greedy local search is a monotonic descent and fine-tuning-free method used after the initial LDLQ. It attends to a single quantized weight $W_{ij}$ at a time while freezing the rest to find a replacement candidate value from the discrete $b$-bit grid $z \in {0, 1, \dots, 2^b - 1}$ that strictly reduces the layer reconstruction loss $\ell(\hat{W})$. 
 
 $$
-{W}{ij}\leftarrow \arg \min {z\in \{0,1,\dots ,2^{b}-1\}}\ell \left(\^{W}-e{i}e{j}^{T}\^{W}{ij}+e{i}e_{j}^{T}z\right)
+\hat{W}_{ij} \leftarrow \arg\min_{z \in \{0, 1, \dots, 2^b - 1\}} \ell\left(\hat{W} - e_i e_j^T \hat{W}_{ij} + e_i e_j^T z\right)
 $$
 
 $$
@@ -189,7 +190,7 @@ $$
 e_i e_j^T &: \text{The rank-one selector matrix (all zeros except for a single } 1 \text{ at position } (i, j)\text{).} \\ 
 z &: \text{The candidate integer value selected from the discrete {b}-bits grid.} \\
 \arg\min_{z \in \{0, 1, \dots, 2^b - 1\}} &: \text{The grid-search operator (evaluates all valid } b\text{-bit integers, e.g., } \{0, 1, 2, 3\} \text{ for 2-bit, to minimize } \ell\text{).} \\ 
-\ell(\cdot) &: \text{The layer proxy reconstruction loss, defined as } \operatorname{tr}\!\left((\hat{W} - W)H(\hat{W} - W)^T\right)\text{.} 
+\ell(\cdot) &: \text{The layer proxy reconstruction loss, defined as } \mathrm{tr}\!\left((\hat{W} - W)H(\hat{W} - W)^T\right)\text{.} 
 \end{aligned}
 $$
 
@@ -208,12 +209,12 @@ $$U = \frac{1}{\sqrt{n}} H_n D$$
 $$
 \small
 \begin{aligned}
-H_n &: \text{The } n \times n \text{ Sylvester Hadamard matrix populated entirely with } +1 \text{ and } -1\text{.} \\ D &: \text{A random diagonal sign matrix } \operatorname{diag}(d_1, \dots, d_n) \text{ where } d_i \in \{-1, +1\} \text{ (injects randomness so structured inputs cannot align with } H_n\text{).} \\ \frac{1}{\sqrt{n}} &: \text{The normalization factor ensuring } U \text{ remains strictly orthogonal } (U^T U = I_n)\text{.} 
+H_n &: \text{The } n \times n \text{ Sylvester Hadamard matrix populated entirely with } +1 \text{ and } -1\text{.} \\ D &: \text{A random diagonal sign matrix } \mathrm{diag}(d_1, \dots, d_n) \text{ where } d_i \in \{-1, +1\} \text{ (injects randomness so structured inputs cannot align with } H_n\text{).} \\ \frac{1}{\sqrt{n}} &: \text{The normalization factor ensuring } U \text{ remains strictly orthogonal } (U^T U = I_n)\text{.} 
 \end{aligned}
 \small
 $$
 
-FWHT is a divide-and-conquer algorithm used in recursively decomposing input vector $x$ into $\frac{n}{2}$ and an $n \times n$ Sylvester Hadamard matrix into four equal $\frac{n}{2}\times\frac{n}{2}$ quadrants (only flip the sign of the bottom-right), i.e. $\begin{bmatrix} H_{n/2} & H_{n/2} \\ H_{n/2} & -H_{n/2} \end{bmatrix}$. The transformation applies $D$ on the weight and hessian matrix first before performing RHT transformation with a "butterfly-like" effect due to the recursive splitting and combination of crisscrossing additions and subtractions $x_{top} + x_{bottom}$ and $x_{top} - x_{bottom}$. This intersecting data-flow lines visually resemble the butterfly wings. 
+FWHT is a divide-and-conquer algorithm used in recursively decomposing input vector $x$ into $\frac{n}{2}$ and an $n \times n$ Sylvester Hadamard matrix into four equal $\frac{n}{2}\times\frac{n}{2}$ quadrants (only flip the sign of the bottom-right), i.e. $\begin{bmatrix} H_{n/2} & H_{n/2} \cr H_{n/2} & -H_{n/2} \end{bmatrix}$. The transformation applies $D$ on the weight and hessian matrix first before performing RHT transformation with a "butterfly-like" effect due to the recursive splitting and combination of crisscrossing additions and subtractions $x_{top} + x_{bottom}$ and $x_{top} - x_{bottom}$. This intersecting data-flow lines visually resemble the butterfly wings. 
 
 $$H_n x = \begin{bmatrix} H_{n/2} & H_{n/2} \\ H_{n/2} & -H_{n/2} \end{bmatrix} \begin{bmatrix} x_{\text{top}} \\ x_{\text{bot}} \end{bmatrix} = \begin{bmatrix} H_{n/2} x_{\text{top}} + H_{n/2} x_{\text{bot}} \\ H_{n/2} x_{\text{top}} - H_{n/2} x_{\text{bot}} \end{bmatrix} = \begin{bmatrix} H_{n/2}(x_{\text{top}} + x_{\text{bot}}) \\ H_{n/2}(x_{\text{top}} - x_{\text{bot}}) \end{bmatrix}$$
 
@@ -236,6 +237,7 @@ Given $T(n)$ as the total number of scalar addition and subtraction is required 
 $$T(n) = \begin{cases} 0, & n = 1 \quad \text{(base case: } H_1 = [1]\text{)} \\ 2\,T\!\left(\dfrac{n}{2}\right) + n, & n = 2^m,\; m \ge 1 \quad \text{(recursive butterfly step)} \end{cases}$$
 
 Iterative Unrolling of $T(n)$:
+
 $$\begin{aligned}
 T(n) &= 2\,T\!\left(\frac{n}{2}\right) + n \\
 &= 2\left[2\,T\!\left(\frac{n}{4}\right) + \frac{n}{2}\right] + n = 4\,T\!\left(\frac{n}{4}\right) + 2n \\
@@ -252,7 +254,7 @@ QuIP rounds weights one at a time and map it to a 1D scalar integer grid which i
 
 To maximize utilisation of the quantization space provided by the target bit-width, QuIP# replaces the 1D scalar quantization with 8D vector quantization (VQ) over the $E_8$ lattice - sphere packing in 8-bit dimensional space along with a 2-bit E8P Codebook. Firstly, it groups 8 consecutive weights into a single 8D vector and map it to the nearest lattice point in the E8 lattice space. $E_8$ lattice is the union of 2 disjoint 8D sets whose coordinates sum to an even integer (an integer or half-intege in $\mathbb{R}^8$):
 
-$$E_8 = D_8 \;\cup\; \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\{ v \in \mathbb{Z}^8 \;\middle\vert{}\; \sum_{i=1}^{8} v_i \text{ is even} \right\}$$
+$$E_8 = D_8 \;\cup\; \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\{ v \in \mathbb{Z}^8 \;\middle\vert\; \sum_{i=1}^{8} v_i \text{ is even} \right\}$$
 
 $$\begin{aligned} 
 E_8 &: \text{The 8-dimensional Gosset lattice (provably optimal sphere-packing lattice in } \mathbb{R}^8\text{, formed by uniting two disjoint cosets).} \\ 
@@ -274,7 +276,7 @@ As each $k \cdot d$-bit codeword maps 1-to-1 to a distinct lattice point, increa
 RVQ quantizes a weight vector to $p$ bits using a set $q$ of $q_i$-bit codebooks ($p = \sum_{0 \le i < \vert{}q\vert{}} q_i$) by repeatedly quantizing the quantization residual to achieve a higher bitrates without expanding the codebook's lattice point count or lookup table size:
 
 $$
-\operatorname{RVQ}(x, p, q) = \sum_{0 \le i < |q|} \delta_i, \quad \text{where} \quad p = \sum_{0 \le i < |q|} q_i
+\mathrm{RVQ}(x, p, q) = \sum_{0 \le i < |q|} \delta_i, \quad \text{where} \quad p = \sum_{0 \le i < |q|} q_i
 $$
 
 $$
