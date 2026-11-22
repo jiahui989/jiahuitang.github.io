@@ -122,12 +122,15 @@ $$
 whereby $\grave{U}$ and $D$ are computed as follow to get the reconstructed proxy hessian matrix:
 
 **Upper Triangular Matrix $U$**
+
 $$U_{ij} = \begin{cases} \dfrac{1}{D_{jj}} \left(H_{ij} - \sum_{k=j+1}^{n} U_{ik} D_{kk} U_{jk}\right), & i < j \quad \text{(above the diagonal)} \\ 1, & i = j \quad \text{(diagonal)} \\ 0, & i > j \quad \text{(below the diagonal)} \end{cases}$$
 
 **Diagonal Matrix $D$**
+
 $$D_{ij} = \begin{cases} 0, & i < j \quad \text{(above the diagonal)} \\ H_{jj} - \sum_{k=j+1}^{n} U_{jk}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\ 0, & i > j \quad \text{(below the diagonal)} \end{cases}$$
 
 **Reconstructed Matrix $H = UDU^T$**
+
 $$H_{ij} = \begin{cases}
 \sum_{k=j}^{n} U_{ik} D_{kk} U_{jk}, & i < j \quad \text{(above the diagonal)} \\[6pt]
 D_{ii} + \sum_{k=i+1}^{n} U_{ik}^2 D_{kk}, & i = j \quad \text{(diagonal)} \\[6pt]
@@ -216,33 +219,32 @@ $$
 
 FWHT is a divide-and-conquer algorithm used in recursively decomposing input vector $x$ into $\frac{n}{2}$ and an $n \times n$ Sylvester Hadamard matrix into four equal $\frac{n}{2}\times\frac{n}{2}$ quadrants (only flip the sign of the bottom-right), i.e. $\begin{bmatrix} H_{n/2} & H_{n/2} \cr H_{n/2} & -H_{n/2} \end{bmatrix}$. The transformation applies $D$ on the weight and hessian matrix first before performing RHT transformation with a "butterfly-like" effect due to the recursive splitting and combination of crisscrossing additions and subtractions $x_{top} + x_{bottom}$ and $x_{top} - x_{bottom}$. This intersecting data-flow lines visually resemble the butterfly wings. 
 
-$$H_n x = \begin{bmatrix} H_{n/2} & H_{n/2} \\ H_{n/2} & -H_{n/2} \end{bmatrix} \begin{bmatrix} x_{\text{top}} \\ x_{\text{bot}} \end{bmatrix} = \begin{bmatrix} H_{n/2} x_{\text{top}} + H_{n/2} x_{\text{bot}} \\ H_{n/2} x_{\text{top}} - H_{n/2} x_{\text{bot}} \end{bmatrix} = \begin{bmatrix} H_{n/2}(x_{\text{top}} + x_{\text{bot}}) \\ H_{n/2}(x_{\text{top}} - x_{\text{bot}}) \end{bmatrix}$$
+$$H_n x = \begin{bmatrix} H_{n/2} & H_{n/2} \cr H_{n/2} & -H_{n/2} \end{bmatrix} \begin{bmatrix} x_{\text{top}} \cr x_{\text{bot}} \end{bmatrix} = \begin{bmatrix} H_{n/2} x_{\text{top}} + H_{n/2} x_{\text{bot}} \cr H_{n/2} x_{\text{top}} - H_{n/2} x_{\text{bot}} \end{bmatrix} = \begin{bmatrix} H_{n/2}(x_{\text{top}} + x_{\text{bot}}) \cr H_{n/2}(x_{\text{top}} - x_{\text{bot}}) \end{bmatrix}$$
 
 $$
 \small
 \begin{aligned}
-H_n &: \text{The } n \times n \text{ Sylvester Hadamard matrix (constructed recursively from four } \tfrac{n}{2} \times \tfrac{n}{2} \text{ quadrants).} \\
-H_{n/2} &: \text{The } \tfrac{n}{2} \times \tfrac{n}{2} \text{ half-sized Sylvester Hadamard matrix (identical across all four quadrants, negated in the bottom-right).} \\
-x &: \text{The } n\text{-dimensional input vector } (\in \mathbb{R}^n\text{, split vertically into two equal halves).} \\
-x_{\text{top}} &: \text{The upper } \tfrac{n}{2}\text{-dimensional sub-vector of } x \ (\in \mathbb{R}^{n/2}\text{, covering indices } 1 \text{ to } \tfrac{n}{2}\text{).} \\
-x_{\text{bot}} &: \text{The lower } \tfrac{n}{2}\text{-dimensional sub-vector of } x \ (\in \mathbb{R}^{n/2}\text{, covering indices } \tfrac{n}{2} + 1 \text{ to } n\text{).}
+H_n &: \text{The } n \times n \text{ Sylvester Hadamard matrix (constructed recursively from four } \tfrac{n}{2} \times \tfrac{n}{2} \text{ quadrants).} \cr
+H_{n/2} &: \text{The } \tfrac{n}{2} \times \tfrac{n}{2} \text{ half-sized Sylvester Hadamard matrix (identical across all four quadrants, negated in the bottom-right).} \cr
+x &: \text{The } n\text{-dimensional input vector } (\in \mathbb{R}^n\text{, split vertically into two equal halves).} \cr
+x_{\text{top}} &: \text{The upper } \tfrac{n}{2}\text{-dimensional sub-vector of } x \space (\in \mathbb{R}^{n/2}\text{, covering indices } 1 \text{ to } \tfrac{n}{2}\text{).} \cr
+x_{\text{bot}} &: \text{The lower } \tfrac{n}{2}\text{-dimensional sub-vector of } x \space (\in \mathbb{R}^{n/2}\text{, covering indices } \tfrac{n}{2} + 1 \text{ to } n\text{).}
 \end{aligned}
-\small
 $$
 
 As manifested in the formula, the computation changed from $\sqrt n \times \sqrt n$ to addition and subtraction of input vectors before a single multiplication with $H_{n/2}$. Therefore, the computational complexity reduced from  $nO(n^2)$ and $nO(n^\frac{3}{2})$ to $O(n \log_2 n)$:
 
 Given $T(n)$ as the total number of scalar addition and subtraction is required for computing $H_nx$,
 
-$$T(n) = \begin{cases} 0, & n = 1 \quad \text{(base case: } H_1 = [1]\text{)} \\ 2\,T\!\left(\dfrac{n}{2}\right) + n, & n = 2^m,\; m \ge 1 \quad \text{(recursive butterfly step)} \end{cases}$$
+$$T(n) = \begin{cases} 0, & n = 1 \quad \text{(base case: } H_1 = [1]\text{)} \cr 2\thinspace T\left(\dfrac{n}{2}\right) + n, & n = 2^m,\thickspace m \ge 1 \quad \text{(recursive butterfly step)} \end{cases}$$
 
 Iterative Unrolling of $T(n)$:
 
 $$\begin{aligned}
-T(n) &= 2\,T\!\left(\frac{n}{2}\right) + n \\
-&= 2\left[2\,T\!\left(\frac{n}{4}\right) + \frac{n}{2}\right] + n = 4\,T\!\left(\frac{n}{4}\right) + 2n \\
-&\;\;\vdots \\
-&= 2^k\,T\!\left(\frac{n}{2^k}\right) + k\,n
+T(n) &= 2\thinspace T\left(\frac{n}{2}\right) + n \cr
+&= 2\left[2\thinspace T\left(\frac{n}{4}\right) + \frac{n}{2}\right] + n = 4\thinspace T\left(\frac{n}{4}\right) + 2n \cr
+&\thickspace\thickspace\vdots \cr
+&= 2^k\thinspace T\left(\frac{n}{2^k}\right) + k\thinspace n
 \end{aligned}$$
 
 Setting the base-case termination condition $\dfrac{n}{2^k} = 1 \implies k = \log_2 n$ yields:
@@ -254,7 +256,7 @@ QuIP rounds weights one at a time and map it to a 1D scalar integer grid which i
 
 To maximize utilisation of the quantization space provided by the target bit-width, QuIP# replaces the 1D scalar quantization with 8D vector quantization (VQ) over the $E_8$ lattice - sphere packing in 8-bit dimensional space along with a 2-bit E8P Codebook. Firstly, it groups 8 consecutive weights into a single 8D vector and map it to the nearest lattice point in the E8 lattice space. $E_8$ lattice is the union of 2 disjoint 8D sets whose coordinates sum to an even integer (an integer or half-intege in $\mathbb{R}^8$):
 
-$$E_8 = D_8 \;\cup\; \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\{ v \in \mathbb{Z}^8 \;\middle\vert\; \sum_{i=1}^{8} v_i \text{ is even} \right\}$$
+$$E_8 = D_8 \thickspace\cup\thickspace \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\lbrace v \in \mathbb{Z}^8 \thickspace\middle\vert\thickspace \sum_{i=1}^{8} v_i \text{ is even} \right\rbrace$$
 
 $$\begin{aligned} 
 E_8 &: \text{The 8-dimensional Gosset lattice (provably optimal sphere-packing lattice in } \mathbb{R}^8\text{, formed by uniting two disjoint cosets).} \\ 
@@ -263,7 +265,7 @@ D_8 + \tfrac{1}{2}\mathbf{1} &: \text{The shifted half-integer coset (adds } 0.5
 \mathbf{1} &: \text{The 8-dimensional all-ones vector } (1, 1, 1, 1, 1, 1, 1, 1)^T \in \mathbb{R}^8\text{.} \\
 v &: \text{An 8-dimensional integer vector } (v_1, \dots, v_8)^T \in \mathbb{Z}^8 \text{ subject to the even-parity constraint } \sum_{i=1}^{8} v_i \equiv 0 \pmod 2\text{.} \end{aligned}$$
 
-In vector quantization, at a target bitrate of $k = 2$ bits per weight over a $d$ dimensional vector, a naive codebook must store $2^{k * d} = 2^16 = 65, 536$ lattice points. With the 2-bit 8-dimensional E8P codebook, while the total representable lattice points remains at 65, 536, it only requires a lookup into a $2^8-\text{entry}$ table using the first 8 bits as the codebook index with the remaining 8 bits encode the parity-bits, i.e. coordinate signs and global sign-flip/$\pm 0.25$ shift symmetry. 
+In vector quantization, at a target bitrate of $k = 2$ bits per weight over a $d$ dimensional vector, a naive codebook must store $2^{k * d} = 2^16 = 65, 536$ lattice points. With the 2-bit 8-dimensional E8P codebook, while the total representable lattice points remains at 65, 536, it only requires a lookup into a $2^8-\text{entry}$ table using the first 8 bits as the codebook index with the remaining 8 bits encode the parity-bits, i.e. coordinate signs and global sign-flip/ $\pm 0.25$ shift symmetry. 
 * The optimal codebook index for a given vector weight, $w \in \mathbb{R}^8$ is found through the nearest neighbour search between the 8-weight vector and the lattice points (65, 536 candidates) in the E8P space, with the Euclidean distance  $\Vert{}w - \hat{v}\Vert{}_2$ as the objective function.
 * Out of the 8 bits encoding the sign encoding, 7 bits acts as independent sign flips on the first 7 coordinates with the 8th coordinate's sign automatically inferred from the parity of those 7 flips and the base vector $s$ to preserve $\hat D_8$ parity while the last 1-bit store whether to apply +0.25 or -0.25 shift across all entries, mapping them to either one of the 2 disjoint cosets of $E_8 + \frac{1}{4}$.
 * A 0.25 shift across $E_8$ shifts both the $\hat D_8$ and the half-interger $(\hat D_8 + \frac{1}{2})$ into multiples of 0.25. This ensures zeros are eliminated from the integer coset and no signs are wasted on +0s and -0s, preserving a clean mapping of every 8-bit sign mask and a distinct lattice point: $$E_8 - \frac{1}{4} = \left(\hat{D}_8 - \frac{1}{4}\right) \cup \left(\hat{D}_8 + \frac{1}{2} - \frac{1}{4}\right) = \left(\hat{D}_8 - \frac{1}{4}\right) \cup \left(\hat{D}_8 + \frac{1}{4}\right)$$
