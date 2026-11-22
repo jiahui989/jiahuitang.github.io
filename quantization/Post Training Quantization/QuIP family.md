@@ -243,7 +243,7 @@ Iterative Unrolling of $T(n)$:
 $$\begin{aligned}
 T(n) &= 2\thinspace T\left(\frac{n}{2}\right) + n \cr
 &= 2\left[2\thinspace T\left(\frac{n}{4}\right) + \frac{n}{2}\right] + n = 4\thinspace T\left(\frac{n}{4}\right) + 2n \cr
-&\thickspace\thickspace\vdots \cr
+&\;\;\vdots \cr
 &= 2^k\thinspace T\left(\frac{n}{2^k}\right) + k\thinspace n
 \end{aligned}$$
 
@@ -256,7 +256,7 @@ QuIP rounds weights one at a time and map it to a 1D scalar integer grid which i
 
 To maximize utilisation of the quantization space provided by the target bit-width, QuIP# replaces the 1D scalar quantization with 8D vector quantization (VQ) over the $E_8$ lattice - sphere packing in 8-bit dimensional space along with a 2-bit E8P Codebook. Firstly, it groups 8 consecutive weights into a single 8D vector and map it to the nearest lattice point in the E8 lattice space. $E_8$ lattice is the union of 2 disjoint 8D sets whose coordinates sum to an even integer (an integer or half-intege in $\mathbb{R}^8$):
 
-$$E_8 = D_8 \thickspace\cup\thickspace \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\lbrace v \in \mathbb{Z}^8 \thickspace\middle\vert\thickspace \sum_{i=1}^{8} v_i \text{ is even} \right\rbrace$$
+$$E_8 = D_8 \;\cup\; \left(D_8 + \frac{1}{2}\mathbf{1}\right), \qquad D_8 = \left\{ v \in \mathbb{Z}^8 \;\middle\vert\; \sum_{i=1}^{8} v_i \text{ is even} \right\}$$
 
 $$\begin{aligned} 
 E_8 &: \text{The 8-dimensional Gosset lattice (provably optimal sphere-packing lattice in } \mathbb{R}^8\text{, formed by uniting two disjoint cosets).} \\ 
