@@ -1,0 +1,8 @@
+# Advanced PTQ Techniques
+
+## Backstory for advanced PTQ techniques
+Early stages of PTQ techniques relied on naive MinMax scaling on a per-tensor basis. It naively treats model weights as evenly distributed - a false assumption in practice because real-world weight distributions are often skewed and contain outliers. Failing to address outliers effectively risks washing out the precision of the remaining standard weights of the same distribution while failing to properly preserve rare, feature critical outlier values. 
+
+Additionally, naive PTQ techniques aims in reducing quantization error relative to its original precision and equally quantizing every model layers. It overlooks not all model layers contribute equally to the final prediction error. E.g. information compressing layers (embedding and initial projection layer) vs layers with redundant information (intermediate MLP layers). Thus, blanketing naive quantization technique uniformly over all model layers risks increasing quantization errors especially on information dense layers, which propagates to downstream layers and increases the overall quantization error.
+
+For tighter control of quantization error, advanced techniques reduces  quantization error via minimizing layer-wise output reconstruction error for each individual layer or block (measured by mean square error). I.e. They aim to quantize model weights such that each layer produces output vectors with minimal difference from its original precision counterpart. This effectively reduces the quantization error propagated to downstream layers, ensuring quantized model accuracy is on par with its full precision.

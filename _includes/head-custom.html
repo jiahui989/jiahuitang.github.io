@@ -1,0 +1,21 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const katexOptions = {
+      strict: false,
+      trust: true,
+      macros: {
+        "\\thickspace": "\\;",
+        "\\thinspace": "\\,"
+      }
+    };
+
+    document.querySelectorAll("script[type^='math/tex']").forEach(function (el) {
+      const displayMode = el.type.includes("mode=display");
+      const container = document.createElement(displayMode ? "div" : "span");
+      katex.render(el.textContent, container, Object.assign({}, katexOptions, { displayMode }));
+      el.parentNode.replaceChild(container, el);
+    });
+  });
+</script>
