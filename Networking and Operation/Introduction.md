@@ -83,7 +83,7 @@ HTTP: 80, FTP: 21, SSH: 22, DNS: 53, POP3: 110
 - **Failure modes**: Incorrect addresses, missing routes, packet loss, expired hop limits, IP-based filtering
 
 <details style="border: 1px solid #e1e4e8; border-radius: 6px; padding: 12px 16px; background-color: #f4f9ff; margin: 20px 0;">
-  <summary style="font-weight: 600; cursor: pointer; color: #7e7e7e; outline: none; user-select: none;">IP & Ethernet Frame formation</summary>
+  <summary style="font-weight: 00; cursor: pointer; color: #7e7e7e; outline: none; user-select: none;">IP & Ethernet Frame formation</summary>
   <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e1e4e8; color: #24292e;">
 
   Internet Protocol (IP) is a set of rules for addressing and routing data packets to the correct destination across the network. It is treated as a best-effort protocol and not a reliable protocol like TCP because it is not responsible for the reliability of data packets delivery, the flow control of sending and receiving data packets and data packet sequencing. The transport layer is the one that ensure data transmission reliability. The IP main function is to deliver a packet from a source to the targeted destination over an interconnected system of networks with the help of the data link layer (OSI layer 2) switches for local hops. For the data packet to travel beyond the current network subnet to reach the target destination, IP works together with the IP router (OSI layer 3) alongside with the switches.
